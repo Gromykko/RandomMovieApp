@@ -1,0 +1,53 @@
+﻿@page "/"
+@using RandomMovieApp.Core
+@inject IMovieService MovieService
+@rendermode InteractiveServer
+
+<PageTitle>Movie Recommender</PageTitle>
+
+<div style="max-width: 600px; margin: 0 auto; text-align: center; font-family: sans-serif;">
+    <h1>Random Movie Recommender</h1>
+
+    <button @onclick="GetRecommendation" 
+            style="padding: 10px 20px; font-size: 16px; margin-bottom: 20px; cursor: pointer; background-color: #007bff; color: white; border: none; border-radius: 5px;">
+        Recommend a Movie
+    </button>
+
+    @if (_isLoading)
+    {
+        <p><em>Searching the archives...</em></p>
+    }
+    else if (_movie != null)
+    {
+        <div style="border: 1px solid #ccc; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+            <h2>@_movie.Title</h2>
+            @if (!string.IsNullOrEmpty(_movie.PosterUrl))
+            {
+                <img src="@_movie.PosterUrl" alt="@_movie.Title poster" style="max-width: 300px; border-radius: 8px;" />
+            }
+            <p style="text-align: left; margin-top: 15px;">@_movie.Overview</p>
+        </div>
+    }
+    else if (_hasSearched)
+    {
+        <p style="color: red;">Failed to fetch a movie. Please try again.</p>
+    }
+</div>
+
+@code {
+    private MovieDetails? _movie;
+    private bool _isLoading = false;
+    private bool _hasSearched = false;
+
+    private async Task GetRecommendation()
+    {
+        _isLoading = true;
+        _hasSearched = true;
+        _movie = null;
+
+        // UI doesn't care how the movie is fetched. It just asks the interface.
+        _movie = await MovieService.GetRandomMovieAsync();
+
+        _isLoading = false;
+    }
+}
