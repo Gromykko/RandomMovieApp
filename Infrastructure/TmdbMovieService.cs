@@ -1,25 +1,24 @@
 using System.Net.Http.Json;
 using RandomMovieApp.Core;
+using Microsoft.Extensions.Configuration;
 
 namespace RandomMovieApp.Infrastructure;
 
 public class TmdbMovieService : IMovieService
 {
     private readonly HttpClient _httpClient;
-    // FURPS (Supportability): In a real app, store this in appsettings.json or Secret Manager.
-    private readonly string _apiKey = "0ec2594de738e1acb2b32573e23dfca8"; 
+    private readonly string _apiKey;
 
-    public TmdbMovieService(HttpClient httpClient)
+    public TmdbMovieService(HttpClient httpClient, IConfiguration config)
     {
         _httpClient = httpClient;
+        _apiKey = config["TmdbApiKey"] ?? throw new InvalidOperationException("API Key is missing!");
     }
 
     public async Task<MovieDetails?> GetRandomMovieAsync()
     {
         try
         {
-            // FURPS (Performance/Reliability): TMDB 'discover' has a max page limit of 500. 
-            // Randomizing the page is the fastest way to get a random slice of the database.
             var random = new Random();
             int randomPage = random.Next(1, 501);
 
@@ -29,7 +28,6 @@ public class TmdbMovieService : IMovieService
             if (response?.Results == null || response.Results.Count == 0) 
                 return null;
 
-            // Pick a random movie from that specific page
             var randomMovie = response.Results[random.Next(response.Results.Count)];
 
             return new MovieDetails
@@ -41,12 +39,10 @@ public class TmdbMovieService : IMovieService
         }
         catch
         {
-            // FURPS (Reliability): Handle network failures gracefully
             return null; 
         }
     }
 
-    // Private classes to map the JSON REST response (Single Responsibility)
     private class TmdbResponse
     {
         public List<TmdbMovie> Results { get; set; } = new();

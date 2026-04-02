@@ -45,7 +45,6 @@
         _hasSearched = true;
         _movie = null;
 
-        // UI doesn't care how the movie is fetched. It just asks the interface.
         _movie = await MovieService.GetRandomMovieAsync();
 
         _isLoading = false;
